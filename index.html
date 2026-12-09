@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOLU | Edição e motion</title>
+<meta name="description" content="YOLU, estúdio independente de edição de vídeo e motion. Ideias ganham movimento por aqui.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&family=Anton&family=Bebas+Neue&family=Playfair+Display:wght@900&family=Pacifico&family=Orbitron:wght@900&family=Rubik+Mono+One&family=Abril+Fatface&family=Lobster&family=Bungee&family=Righteous&family=Monoton&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Roketto: adicione o arquivo oficial aqui. Enquanto isso, Anton entra como substituta provisória.
+@font-face{font-family:"Roketto";src:url("fonts/Roketto.woff2") format("woff2");font-display:swap} */
+:root{--vinho:#87003a;--creme:#f2e5c5;--amarelo:#fdf733;--laranja:#ff6e01;--verm:#860200;--marrom:#4d1401;--bege:#deb891;--preto:#000;
+--display:"Roketto","Anton",Impact,sans-serif;--texto:"Muli","Mulish",system-ui,sans-serif;--pad:clamp(16px,3vw,40px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--preto);color:var(--creme);font:400 17px/1.55 var(--texto);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--amarelo);color:#000;padding:8px 14px;z-index:200}
+.skip:focus{left:8px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.88;letter-spacing:.005em}
+.mini{font-size:13px;line-height:1.35}
+
+/* cursor */
+.cur{position:fixed;left:0;top:0;width:14px;height:14px;border:2px solid var(--amarelo);z-index:300;pointer-events:none;display:none;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .25s,height .25s,background .25s;font-size:10px;font-weight:800;color:#000;align-items:center;justify-content:center}
+.cur.on{display:flex}
+.cur.big{width:64px;height:64px;background:var(--amarelo)}
+@media (hover:none),(pointer:coarse){.cur{display:none!important}}
+.cur-on,.cur-on a,.cur-on button{cursor:none}
+.cur-on .work video,.cur-on dialog{cursor:auto}
+
+/* loader e transição */
+.load{position:fixed;inset:0;background:var(--preto);z-index:400;display:grid;place-items:center;transition:transform .6s cubic-bezier(.7,0,.2,1) .15s}
+.load.out{transform:translateY(-100%)}
+.load p{font-size:14px;color:var(--bege)}
+.load>div{text-align:center;padding:0 16px}.load img{display:block;margin:0 auto 18px;width:clamp(90px,22vw,180px);height:clamp(90px,22vw,180px);object-fit:contain;animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.load .num{display:flex;justify-content:center;gap:.04em;font-size:clamp(64px,18vw,190px);line-height:1.1;color:var(--creme);min-height:1.2em}.load .num span{display:inline-block}
+.wipe{position:fixed;inset:0;background:var(--laranja);z-index:350;transform:translateY(100%);pointer-events:none}
+.wipe.go{animation:wipe .75s cubic-bezier(.7,0,.2,1)}
+@keyframes wipe{0%{transform:translateY(100%)}45%,55%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+
+/* header */
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);z-index:100;mix-blend-mode:difference;color:#fff}
+.logo{display:block;line-height:0}.logo img{height:34px;width:auto;display:block}
+nav{display:flex;gap:clamp(16px,3vw,40px);font-weight:600}
+nav a{padding:6px 2px;border-bottom:2px solid transparent}
+nav a:hover{border-color:currentColor}
+
+/* abertura */
+.hero{position:relative;min-height:100svh;overflow:hidden;display:grid;align-items:end;padding:var(--pad)}
+.hero h1{position:relative;z-index:3;font-size:clamp(110px,31vw,520px);color:var(--creme);margin-bottom:-.06em;mix-blend-mode:difference}
+.hero .tag{position:absolute;z-index:4;left:var(--pad);top:96px;max-width:260px;font-size:15px}
+.hero .tag b{display:block;font:400 clamp(26px,3vw,40px)/1 var(--display);color:var(--amarelo);text-transform:uppercase}
+.fl{position:absolute;z-index:2;will-change:transform}
+.fl video{display:block;width:100%;height:100%;object-fit:cover;background:var(--marrom)}
+.fl div{width:100%;overflow:hidden}
+.scroll{position:absolute;right:var(--pad);bottom:var(--pad);z-index:5;font-size:13px;writing-mode:vertical-rl;color:var(--bege);display:flex;gap:10px;align-items:center}
+.scroll i{width:1px;height:48px;background:var(--amarelo);animation:sc 1.8s infinite}
+@keyframes sc{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* manifesto */
+.manif{position:relative;padding:18vh var(--pad) 14vh;min-height:100svh}
+.manif h2{font-size:clamp(64px,15.5vw,260px);max-width:100%}
+.manif h2 span{display:block}
+.manif h2 .r{text-align:right;color:var(--vinho)}
+.manif p{max-width:380px;margin-top:5vh}
+.manif .a{margin-left:auto}
+.manif .side{position:absolute;right:var(--pad);top:16vh;text-align:right;color:var(--bege)}
+
+/* impacto */
+.hit{position:relative;min-height:110svh;background:var(--creme);color:#000;display:grid;place-items:center;overflow:hidden;padding:var(--pad)}
+.hit .vid{position:relative;z-index:1;width:min(34vw,420px);min-width:210px;aspect-ratio:9/16;background:var(--marrom);overflow:hidden}
+.hit .vid video{width:100%;height:100%;object-fit:cover}
+.hit h2{position:absolute;z-index:2;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(70px,17vw,300px);color:var(--laranja);pointer-events:none;mix-blend-mode:multiply;line-height:.85}
+.hit h2 span{display:block}
+.hit .mini{position:absolute;z-index:3;bottom:var(--pad);left:var(--pad);max-width:220px}
+.hit .mini.rt{left:auto;right:var(--pad);text-align:right}
+
+/* trabalhos */
+.works{padding:16vh var(--pad) 8vh}
+.works>h2{font-size:clamp(54px,11vw,190px);margin-bottom:6vh}
+.grp{margin-bottom:10vh;padding:var(--pad);border-radius:0}
+.grp.clara{background:var(--creme);color:#000}
+.grp.vinho{background:var(--vinho)}
+.grp.marrom{background:var(--marrom)}
+.grp header{position:static;mix-blend-mode:normal;padding:0 0 22px;color:inherit;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.grp h3{font-size:clamp(34px,5vw,76px)}
+.grp.clara h3{color:var(--vinho)}
+.grid{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,28px);align-items:flex-start}
+.work{position:relative;display:block;text-align:left;overflow:hidden;background:var(--marrom);transition:transform .35s cubic-bezier(.2,.8,.2,1);flex:0 0 auto;max-width:100%}
+.work .box{position:relative;overflow:hidden;background:#150700}
+.work video,.work img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.work:hover video,.work:hover img,.work:focus-visible video,.work:focus-visible img{transform:scale(1.05)}
+.work .cap{position:absolute;inset:auto 0 0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));opacity:0;transform:translateY(10px);transition:.3s;color:var(--creme)}
+.work:hover .cap,.work:focus-visible .cap{opacity:1;transform:none}
+.work .cap b{display:block;font:400 26px/1 var(--display);text-transform:uppercase}
+.work .cap em{font-style:normal;background:var(--amarelo);color:#000;font-size:12px;font-weight:800;padding:2px 8px;display:inline-block;margin-top:6px}
+.work.err .box::after{content:"Vídeo indisponível";position:absolute;inset:0;display:grid;place-items:center;color:var(--bege);font-size:14px}
+.play{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;background:var(--laranja);display:grid;place-items:center}
+.play::after{content:"";border-left:18px solid #000;border-block:11px solid transparent;margin-left:5px}
+.s1{width:clamp(180px,22vw,300px)}.s2{width:clamp(220px,30vw,430px)}.s3{width:clamp(160px,17vw,240px)}
+.off{margin-top:clamp(0px,4vw,60px)}
+
+/* sobre */
+.about{background:var(--marrom);padding:16vh var(--pad);display:grid;grid-template-columns:1.3fr 1fr;gap:6vw;position:relative}
+.about h2{font-size:clamp(56px,10vw,170px)}
+.about h2 em{font-style:normal;color:var(--amarelo)}
+.about p{align-self:end;max-width:440px}
+.trio{display:flex;gap:10px;margin-top:5vh;font:400 clamp(26px,4vw,56px)/1 var(--display);text-transform:uppercase;flex-wrap:wrap}
+.trio span{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 24px;border:2px solid var(--creme);border-radius:999px}
+.trio span:nth-child(2){background:var(--laranja);color:#000;border-color:var(--laranja)}
+.trio span:nth-child(3){background:var(--creme);color:var(--vinho)}
+
+/* contato */
+.contact{background:var(--laranja);color:#000;padding:16vh var(--pad) 12vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:8vh}
+.contact h2{font-size:clamp(70px,16vw,280px);color:var(--creme)}
+.contact p{max-width:420px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px 34px;border-radius:999px;border:3px solid #000;background:#000;color:var(--creme);font:800 18px var(--texto);text-transform:uppercase;transition:transform .15s,background .25s,color .25s;width:max-content}
+.btn span{transition:transform .25s}
+.btn:hover{background:transparent;color:#000}
+.btn:hover span{transform:translateX(8px)}
+.btn:active{transform:scale(.94)}
+.end{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:end}
+
+/* modal */
+dialog{border:0;background:#000;color:var(--creme);width:min(94vw,1100px);max-height:94vh;margin:auto;padding:0;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.88)}
+dialog .in{display:grid;place-items:center;padding:56px 14px 14px}
+dialog video{max-width:100%;max-height:78vh;background:#000}
+dialog iframe{width:100%;aspect-ratio:16/9;border:0}
+.x{border-radius:999px;display:inline-flex;align-items:center;justify-content:center;text-align:center;position:absolute;right:10px;top:10px;padding:10px 18px;background:var(--amarelo);color:#000;font-weight:800}
+
+/* revelar */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.v{opacity:1;transform:none}
+.no-js .rv{opacity:1;transform:none}
+
+@media (max-width:820px){
+ .about{grid-template-columns:1fr}
+ .hero .tag{top:76px}
+ .manif .side{position:static;text-align:left;margin-bottom:4vh}
+ .work{width:100%!important}.grid{flex-direction:column}
+ .off{margin-top:0}
+ .hit .mini{position:static;margin-top:20px}
+ .hit{display:flex;flex-direction:column;justify-content:center}
+ .scroll{display:none}
+}
+@media (max-width:820px){
+ html,body{overflow-x:hidden}
+ header{padding:14px 16px}.logo img{height:26px}nav{gap:14px;font-size:15px}
+ .hero h1{font-size:30vw}.hero .tag{max-width:200px;font-size:14px}
+ .manif{padding:16vh 16px 10vh}.manif h2{font-size:12.5vw}.manif h2 .r{overflow-wrap:anywhere}
+ .hit h2{font-size:14.5vw}
+ .works{padding:12vh 16px 6vh}.works>h2{font-size:15vw}
+ .grp{padding:16px}.grp h3{font-size:11vw}
+ .grid{align-items:stretch}.work{max-width:360px;margin-inline:auto}
+ .about{padding:12vh 16px}.about h2{font-size:11.5vw}.trio{font-size:7.5vw}.trio span{padding:6px 18px}
+ .contact{padding:12vh 16px 8vh}.contact h2{font-size:15vw}
+ .btn{padding:16px 24px;font-size:16px}
+ dialog .in{padding:56px 8px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+ *{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .rv{opacity:1;transform:none}.load{display:none}
+}
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#work">Pular para os trabalhos</a>
+<div class="cur" id="cur" aria-hidden="true"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<div class="load" id="load" role="status"><div><img id="lsh" src="https://raw.githubusercontent.com/oluczdsgn/yolu/main/Png/Forma%201.png" alt=""><div class="num" id="ln" aria-label="Carregando">0</div><p>Preparando o próximo frame...</p></div></div>
+
+<header>
+  <a class="logo" href="#top" aria-label="YOLU, início"><img src="https://raw.githubusercontent.com/oluczdsgn/yolu/main/Png/Logo-Yolu.png" alt="YOLU"></a>
+ <nav aria-label="Principal"><a href="#work">Work</a><a href="#about">Sobre</a><a href="#contact">Contato</a></nav>
+</header>
+
+<main id="top">
+<section class="hero" id="hero" aria-label="Abertura">
+ <div class="tag"><b>Ideias ganham movimento por aqui.</b><span class="mini">Estúdio independente<br>de edição e motion.</span></div>
+ <h1>YOLU</h1>
+ <div class="scroll"><i></i>Role</div>
+</section>
+
+<section class="manif" aria-labelledby="mh">
+ <p class="mini side rv">You + One + Us<br>quem chega · cada visão · a junção</p>
+ <h2 id="mh" class="rv"><span>Duas visões.</span><span class="r">Mil maneiras</span><span>de contar.</span></h2>
+ <p class="rv">Somos a YOLU, uma dupla criativa que transforma ideias em histórias visuais. Misturamos edição, motion e repertório para encontrar o ritmo certo de cada projeto. Gostamos de experimentar, testar caminhos e dar forma a imagens que ficam na cabeça.</p>
+ <p class="a mini rv" style="color:var(--bege)">Duas mentes. Uma visão. Um universo em movimento.</p>
+</section>
+
+<section class="hit" aria-label="Destaque">
+ <div class="vid" id="hitvid"></div>
+ <h2 aria-label="Trabalhos feitos para se mover"><span>Trabalhos</span><span>feitos para</span><span>se mover</span></h2>
+ <p class="mini">Um corte, um som, um gesto. O resto a gente descobre no ritmo.</p>
+ <p class="mini rt">Edição<br>Motion<br>Direção de arte</p>
+</section>
+
+<section class="works" id="work" aria-labelledby="wh">
+ <h2 id="wh" class="rv">Selected work</h2>
+ <div class="grp clara"><header><h3>Reels</h3><span class="mini">Nove vídeos verticais</span></header><div class="grid" id="g1"></div></div>
+ <div class="grp vinho"><header><h3>Filmes</h3><span class="mini">Cinco vídeos no YouTube</span></header><div class="grid" id="g2"></div></div>
+ <p style="text-align:center"><a class="btn" href="#contact" data-wipe>Vamos conversar <span>→</span></a></p>
+</section>
+
+<section class="about" id="about" aria-labelledby="ah">
+ <div><h2 id="ah" class="rv">Duas pessoas. <em>Muitas</em> possibilidades.</h2>
+ <div class="trio rv" aria-label="You, One, Us"><span>You</span><span>One</span><span>Us</span></div></div>
+ <p class="rv">A YOLU nasceu do encontro de duas pessoas que gostam de olhar para uma ideia por ângulos diferentes. Trabalhamos com edição de vídeo e motion, juntando técnica, curiosidade e sensibilidade visual para criar peças com ritmo e personalidade. Cada projeto é uma nova chance de experimentar e encontrar uma maneira própria de contar.</p>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="ch">
+ <h2 id="ch">Tem uma ideia na cabeça?</h2>
+ <div class="end">
+  <p>Conta pra gente. A gente gosta de entender o que você está imaginando e descobrir junto qual é o melhor caminho para dar movimento a isso.</p>
+  <!-- Definir o canal real: troque o href por mailto:SEU@EMAIL ou https://wa.me/NUMERO -->
+  <a class="btn" id="cta" href="#contact">Vamos conversar <span>→</span></a>
+ </div>
+ <p class="mini">Você viu tudo. Por enquanto. <a href="#top" data-wipe aria-label="Voltar ao topo" style="font-size:28px;line-height:1;display:inline-block;margin-left:10px">↑</a></p>
+</section>
+</main>
+
+<dialog id="dlg" aria-label="Projeto"><button class="x" id="dx">Fechar</button><div class="in" id="din"></div></dialog>
+
+<script>
+(()=>{
+const B="https://raw.githubusercontent.com/oluczdsgn/yolu/main/Reels/SaveClip.App_";
+const mp4=["AQM_8ixWdx3_ohp5hK9BnaSRb7ySDhUiwMfKJx8aoLCU4zDRxcHRhfvrRvW9nZ42ETsmzMTk-bBOhdnn83WAxV2koFs9-OPT99QLp7o",
+"AQMnMDWidZte9r2GDVCCGdrzvFeeuua7eWSI9Thb8ghlZ_A3sHWUkzbNPto6EuOCNV0mp6nI7CbpRMsLW8d-sbTcM5Cd92BqOQN6JYs",
+"AQMvdO-z-xN7FSjW-bPXlFi2NTmZAUGQAKgCwL6xffvzTBrw1FdlPv-k16YBBBvxwMFSPrCz9NaP7kd_Z1CdddCnSQiejW-bo9cd5VM",
+"AQNnpSY7ICaEPgMIQm4VSaJDYcglOkujVA1ez2CMRItdcn4Y9FtynjOtSDTl9qCtwd-1GdTQG7JKcSL7LiR3GLEQYdETWXTa8TmXN8g",
+"AQO98tgZwD6-hIDt3EwbKpqtLItbeXFylzxK5T60FEtnXr3gMLgtV8QsuoJKbdCw7TVBYl4dAxdKcnCSV5hxWoOMDbvOA3EIocrw9i0",
+"AQOB6IQBkW28N2O5bfdN8vFULanFNQWIi7sM-bMvQrF0jQjn8TakAHmpJ1oxlHlNca0Uz8Bky2qjHif9DMXHacYDyzxa3B2-KKFHdJE",
+"AQP6Exi3-EvTVis-O7VbeIjLXHtwywYKCCaChpAyMANzMdsabqvGeq2OzzazLJ7loyRKBs8jt0vbZrFdauYoVWw4ne_N5lkdxpvWAPI",
+"AQPy6eCSXwt4uB03M54sI43GRMIqg2ygMlAZ3FfqZ5VERP5_uGp-nOdJGb7C8oV3K1M7Eow5Fgk2Cizp5nwrA-5n3a3Nb1EhhvUk2p4",
+"AQPyblKhF5g-iAWdMK1-_tlIhXYBJGDI6JMWBnTsjlRXxfAsGqhaN-pVdHp7GH4mRZYienhhyKFB7iBDCyDjg-z_267Zn-LXDomzukw"];
+const yt=["t2LMvk7CKJ0","5HPPywo7ukA","pwVJizpCuDQ","zOc189jUqzg","ZHd6Cy9N84c"];
+// dados: título, categoria (só tipo de mídia, sem inventar créditos), tipo, url, proporção, capa
+const P=[...mp4.map((id,i)=>({t:"Reel "+String(i+1).padStart(2,"0"),c:"Vídeo",type:"mp4",url:B+id+".mp4",ar:"9/16",cover:""})),
+...yt.map((id,i)=>({t:"Filme "+String(i+1).padStart(2,"0"),c:"Vídeo",type:"yt",url:"https://www.youtube.com/embed/"+id+"?autoplay=1&rel=0",ar:"16/9",cover:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}))];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const touch=matchMedia("(hover:none),(pointer:coarse)").matches;
+document.body.classList.remove("no-js");
+
+// observador que pausa vídeos fora da tela
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.dataset.src&&!v.src)v.src=v.dataset.src;v.play&&v.play().catch(()=>{})}else v.pause&&v.pause()}),{rootMargin:"200px"});
+function vid(p,cls){const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.setAttribute("aria-hidden","true");v.dataset.src=p.url;v.addEventListener("loadedmetadata",()=>{if(v.videoWidth&&cls!=="fix"){const w=v.closest(".work,.fl,.vid");if(w&&w.classList.contains("work"))w.querySelector(".box").style.aspectRatio=v.videoWidth+"/"+v.videoHeight}});v.addEventListener("error",()=>v.closest(".work")?.classList.add("err"));vio.observe(v);return v}
+
+// hero flutuante
+const hero=document.getElementById("hero");
+const pos=[[58,10,15,.9],[74,38,11,1.6],[40,52,13,1.2],[8,58,12,.7],[22,14,10,1.9]];
+const fls=pos.map((p,i)=>{const d=document.createElement("div");d.className="fl";d.style.cssText=`left:${p[0]}%;top:${p[1]}%;width:clamp(90px,${p[2]}vw,230px)`;d.dataset.k=p[3];const w=document.createElement("div");w.style.aspectRatio="9/16";d.appendChild(w);w.appendChild(vid(P[i*2%9],"fix"));hero.appendChild(d);return d});
+let mx=0,my=0,tx=0,ty=0;
+if(!touch&&!reduce){hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5});hero.addEventListener("pointerleave",()=>{mx=0;my=0})}
+let t0=0;
+function loop(t){tx+=(mx-tx)*.06;ty+=(my-ty)*.06;fls.forEach((f,i)=>{const k=+f.dataset.k;const amb=reduce?0:Math.sin(t/1800*k+i)*8;f.style.transform=`translate(${tx*60*k}px,${ty*60*k+amb}px)`});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// vídeo de destaque
+const hv=document.getElementById("hitvid");hv.appendChild(vid(P[2]));
+
+// grade
+function card(p,i,cls){const b=document.createElement("button");b.className="work "+cls;b.type="button";b.setAttribute("aria-label","Abrir "+p.t);
+ const box=document.createElement("div");box.className="box";box.style.aspectRatio=p.ar;
+ if(p.type==="mp4")box.appendChild(vid(p));else{const im=new Image();im.src=p.cover;im.alt="Miniatura de "+p.t;im.loading="lazy";im.onerror=()=>b.classList.add("err");box.appendChild(im);const pl=document.createElement("i");pl.className="play";box.appendChild(pl)}
+ const cap=document.createElement("div");cap.className="cap";cap.innerHTML=`<b>${p.t}</b><em>${p.c}</em>`;box.appendChild(cap);b.appendChild(box);b.dataset.cur="OPEN";b.onclick=()=>open(p);return b}
+const sz=["s1","s2 off","s3","s1 off","s2","s3 off","s1","s2 off","s3"];
+const g1=document.getElementById("g1"),g2=document.getElementById("g2");
+P.slice(0,9).forEach((p,i)=>g1.appendChild(card(p,i,sz[i])));
+P.slice(9).forEach((p,i)=>g2.appendChild(card(p,i,["s2","s2 off","s2","s2 off","s2"][i])));
+document.querySelectorAll(".grp.vinho .work").forEach(w=>w.style.width="min(100%,520px)");
+
+// modal
+const dlg=document.getElementById("dlg"),din=document.getElementById("din");let lastBtn;
+function open(p){lastBtn=document.activeElement;din.innerHTML="";
+ if(p.type==="mp4"){const v=document.createElement("video");v.src=p.url;v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.muted=true;din.appendChild(v)}
+ else{const f=document.createElement("iframe");f.src=p.url;f.title=p.t;f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;din.appendChild(f)}
+ dlg.showModal()}
+function close(){dlg.close();din.innerHTML="";lastBtn&&lastBtn.focus()}
+document.getElementById("dx").onclick=close;
+dlg.addEventListener("click",e=>{if(e.target===dlg)close()});
+dlg.addEventListener("cancel",()=>setTimeout(()=>{din.innerHTML=""},0));
+
+// revelar na rolagem
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");rio.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";rio.observe(el)});
+
+// transição curta por painel de cor
+const wipe=document.getElementById("wipe");
+document.querySelectorAll("nav a,[data-wipe],.logo").forEach(a=>a.addEventListener("click",e=>{
+ const id=a.getAttribute("href");const t=document.querySelector(id);if(!t)return;e.preventDefault();
+ if(reduce){t.scrollIntoView();return}
+ wipe.style.background=id==="#about"?"var(--vinho)":"var(--laranja)";wipe.classList.remove("go");void wipe.offsetWidth;wipe.classList.add("go");
+ setTimeout(()=>{t.scrollIntoView({behavior:"auto"});history.replaceState(null,"",id)},340)}));
+
+// cursor quadrado
+const cur=document.getElementById("cur");
+if(!touch){document.body.classList.add("cur-on");cur.classList.add("on");let cx=0,cy=0,px=0,py=0;
+ addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY});
+ (function m(){cx+=(px-cx)*.2;cy+=(py-cy)*.2;cur.style.left=cx+"px";cur.style.top=cy+"px";requestAnimationFrame(m)})();
+ document.addEventListener("pointerover",e=>{const el=e.target.closest("a,button");if(el&&!el.closest("dialog")){cur.classList.add("big");cur.textContent=el.dataset.cur||(el.classList.contains("btn")?"OPEN":"VIEW")}else{cur.classList.remove("big");cur.textContent=""}});
+ addEventListener("pointerdown",()=>cur.animate([{transform:"translate(-50%,-50%) scale(1)"},{transform:"translate(-50%,-50%) scale(.6)"},{transform:"translate(-50%,-50%) scale(1.25)"},{transform:"translate(-50%,-50%) scale(1)"}],{duration:420,easing:"cubic-bezier(.3,1.6,.5,1)"}));
+ dlg.addEventListener("pointermove",()=>{},{passive:true});
+}
+// tela de carregamento: números com fontes sempre diferentes entre si e a cada atualização
+const ld=document.getElementById("load"),ln=document.getElementById("ln"),lsh=document.getElementById("lsh");
+const FN=['Anton','Bebas Neue','Playfair Display','Pacifico','Orbitron','Rubik Mono One','Abril Fatface','Lobster','Bungee','Righteous','Monoton','Press Start 2P'];
+const SH=[1,2,3,4,5,6].map(n=>"https://raw.githubusercontent.com/oluczdsgn/yolu/main/Png/Forma%20"+n+".png");SH.forEach(u=>{new Image().src=u});
+let lastShape=-1;
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function showNum(v){const f=shuf(FN);ln.innerHTML="";String(v).split("").forEach((d,i)=>{const s=document.createElement("span");s.textContent=d;s.style.fontFamily="'"+f[i]+"',sans-serif";ln.appendChild(s)});
+ let k;do{k=Math.random()*6|0}while(k===lastShape);lastShape=k;lsh.src=SH[k]}
+let n=0,loaded=document.readyState==="complete",done=false;
+addEventListener("load",()=>{loaded=true});
+function finish(){if(done)return;done=true;ld.classList.add("out");setTimeout(()=>ld.remove(),900)}
+showNum(0);
+const tk=setInterval(()=>{n=Math.min(100,n+1+(Math.random()*4|0));if(n>=100&&!loaded)n=99;showNum(n);if(n>=100){clearInterval(tk);setTimeout(finish,350)}},reduce?5:70);
+setTimeout(finish,6000);
+})();
+</script>
+</body>
+</html>
